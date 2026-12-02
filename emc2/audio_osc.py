@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import threading
 import time
 
 from pythonosc.udp_client import SimpleUDPClient
 
-from .osc_schema import AUDIO_BASS, AUDIO_ONSET, AUDIO_RMS, OSC_HOST, OSC_PORT
+from .control_bus import GainBus, start_gain_server
+from .osc_schema import AUDIO_BASS, AUDIO_ONSET, AUDIO_RMS, OSC_CONTROL_PORT, OSC_HOST, OSC_PORT
 
 
 def _bass_energy(mono, sample_rate: int) -> float:
@@ -31,15 +33,20 @@ def _run_analyzer(
     attack: float,
     release: float,
     onset_floor: float,
+    gain_bus: GainBus,
 ) -> None:
     import numpy as np
     import sounddevice as sd
+
+    stop = threading.Event()
+    _ctl_thread, ctl_server = start_gain_server(gain_bus, stop)
 
     client = SimpleUDPClient(OSC_HOST, OSC_PORT)
     last_onset = 0.0
     smooth_rms = 0.0
     smooth_bass = 0.0
     peak_rms = 0.002
+    blocks = 0
     sr = 44100
 
     def _envelope(peak: float, smoothed: float) -> float:
@@ -48,16 +55,18 @@ def _run_analyzer(
         return smoothed + release * (peak - smoothed)
 
     def callback(indata, _frames, _time_info, _status) -> None:  # noqa: ANN001
-        nonlocal last_onset, smooth_rms, smooth_bass, peak_rms
+        nonlocal last_onset, smooth_rms, smooth_bass, peak_rms, blocks
+        blocks += 1
         mono = indata.mean(axis=1)
         rms = float(np.sqrt(np.mean(mono**2)))
         bass = _bass_energy(mono, sr)
         peak_rms = max(peak_rms * 0.995, rms, 0.002)
         smooth_rms = _envelope(rms, smooth_rms)
         smooth_bass = _envelope(bass, smooth_bass)
+        live_gain = gain_bus.gain
         level = smooth_rms / peak_rms
-        rms_out = min(1.0, level * gain)
-        bass_out = min(1.0, (smooth_bass / peak_rms) * gain)
+        rms_out = min(1.0, level * live_gain)
+        bass_out = min(1.0, (smooth_bass / peak_rms) * live_gain)
         client.send_message(AUDIO_RMS, rms_out)
         client.send_message(AUDIO_BASS, bass_out)
         now = time.monotonic()
@@ -66,6 +75,15 @@ def _run_analyzer(
             last_onset = now
         else:
             client.send_message(AUDIO_ONSET, 0.0)
+        if blocks % 120 == 0:
+            if peak_rms < 0.003:
+                print(
+                    "audio: no input signal — System Settings → Privacy → Microphone "
+                    "→ allow Python (and Emc2Panel if listed). Is Rekordbox playing?",
+                    flush=True,
+                )
+            else:
+                print(f"audio: peak={peak_rms:.4f} out rms={rms_out:.2f}", flush=True)
 
     stream = sd.InputStream(
         device=device,
@@ -76,11 +94,16 @@ def _run_analyzer(
     )
     with stream:
         print(
-            f"audio_osc → {OSC_HOST}:{OSC_PORT} device={device or 'default'} "
-            f"gain={gain} block={block_s * 1000:.0f}ms"
+            f"audio_osc → {OSC_HOST}:{OSC_PORT} control={OSC_HOST}:{OSC_CONTROL_PORT} "
+            f"device={device or 'default'} gain={gain_bus.gain:.2f} "
+            f"block={block_s * 1000:.0f}ms"
         )
-        while True:
-            time.sleep(1)
+        try:
+            while True:
+                time.sleep(1)
+        finally:
+            stop.set()
+            ctl_server.shutdown()
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -101,6 +124,7 @@ def main(argv: list[str] | None = None) -> None:
             attack=args.attack,
             release=args.release,
             onset_floor=1.0 if args.no_flash else args.onset_floor,
+            gain_bus=GainBus(initial=args.gain),
         )
     except ImportError as e:
         raise SystemExit(

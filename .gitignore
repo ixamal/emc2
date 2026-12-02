@@ -4,3 +4,5 @@ __pycache__/
 emc2.egg-info/
 .DS_Store
 .pytest_cache/
+**/xcuserdata/
+*.xcuserstate

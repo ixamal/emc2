@@ -10,7 +10,7 @@ from .audio_osc import main as audio_main
 from .dmx_usb import DmxOutput, guess_dmx_device
 from .engine import Emc2Engine
 from .fixtures import DEFAULT_FIXTURES, load_fixture_plan
-from .osc_schema import AUDIO_RMS, OSC_HOST, OSC_PORT
+from .osc_schema import AUDIO_RMS, EMC2_GAIN, OSC_CONTROL_PORT, OSC_HOST, OSC_PORT
 
 
 def cmd_listen(args: argparse.Namespace) -> None:
@@ -148,6 +148,18 @@ def main(argv: list[str] | None = None) -> None:
     audio.add_argument("--gain", type=float, default=None)
     audio.add_argument("--no-flash", action="store_true")
     audio.set_defaults(func=cmd_audio)
+
+    def cmd_set(a: argparse.Namespace) -> None:
+        if a.kind != "gain":
+            raise SystemExit("only: emc2 set gain <0-1>")
+        client = SimpleUDPClient(OSC_HOST, OSC_CONTROL_PORT)
+        client.send_message(EMC2_GAIN, float(a.value))
+        print(f"sent {EMC2_GAIN} {a.value} → {OSC_HOST}:{OSC_CONTROL_PORT}")
+
+    set_p = sub.add_parser("set", help="Live runtime knobs (audio must be running)")
+    set_p.add_argument("kind", choices=["gain"])
+    set_p.add_argument("value", type=float)
+    set_p.set_defaults(func=cmd_set)
 
     args = parser.parse_args(argv)
     args.func(args)

@@ -1,0 +1,228 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		E2A10001 /* Emc2PanelApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A20001 /* Emc2PanelApp.swift */; };
+		E2A10002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A20002 /* ContentView.swift */; };
+		E2A10003 /* Emc2Paths.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A20003 /* Emc2Paths.swift */; };
+		E2A10004 /* OSCControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A20004 /* OSCControl.swift */; };
+		E2A10005 /* ProcessService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A20005 /* ProcessService.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		E2A30001 /* Emc2Panel.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Emc2Panel.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E2A20001 /* Emc2PanelApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Emc2PanelApp.swift; sourceTree = "<group>"; };
+		E2A20002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		E2A20003 /* Emc2Paths.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Emc2Paths.swift; sourceTree = "<group>"; };
+		E2A20004 /* OSCControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OSCControl.swift; sourceTree = "<group>"; };
+		E2A20005 /* ProcessService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessService.swift; sourceTree = "<group>"; };
+		E2A20006 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		E2A40001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		E2A50001 = {
+			isa = PBXGroup;
+			children = (
+				E2A50002 /* Emc2Panel */,
+				E2A50003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E2A50002 /* Emc2Panel */ = {
+			isa = PBXGroup;
+			children = (
+				E2A20001 /* Emc2PanelApp.swift */,
+				E2A20002 /* ContentView.swift */,
+				E2A20003 /* Emc2Paths.swift */,
+				E2A20004 /* OSCControl.swift */,
+				E2A20005 /* ProcessService.swift */,
+				E2A20006 /* Info.plist */,
+			);
+			path = Emc2Panel;
+			sourceTree = "<group>";
+		};
+		E2A50003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E2A30001 /* Emc2Panel.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E2A60001 /* Emc2Panel */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E2A70003 /* Build configuration list for PBXNativeTarget "Emc2Panel" */;
+			buildPhases = (
+				E2A60002 /* Sources */,
+				E2A40001 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Emc2Panel;
+			productName = Emc2Panel;
+			productReference = E2A30001 /* Emc2Panel.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		E2A80001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+			};
+			buildConfigurationList = E2A70001 /* Build configuration list for PBXProject "Emc2Panel" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = E2A50001;
+			productRefGroup = E2A50003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E2A60001 /* Emc2Panel */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		E2A60002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E2A10001 /* Emc2PanelApp.swift in Sources */,
+				E2A10002 /* ContentView.swift in Sources */,
+				E2A10003 /* Emc2Paths.swift in Sources */,
+				E2A10004 /* OSCControl.swift in Sources */,
+				E2A10005 /* ProcessService.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		E2A90001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		E2A90002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		E2A90003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Emc2Panel/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.alkalurops.Emc2Panel;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		E2A90004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Emc2Panel/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.alkalurops.Emc2Panel;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		E2A70001 /* Build configuration list for PBXProject "Emc2Panel" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E2A90001 /* Debug */,
+				E2A90002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E2A70003 /* Build configuration list for PBXNativeTarget "Emc2Panel" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E2A90003 /* Debug */,
+				E2A90004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = E2A80001 /* Project object */;
+}

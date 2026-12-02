@@ -1,6 +1,6 @@
 # emc²
 
-Local sound-to-light for the show Mac: master audio drives PAR brightness; mood tinting comes later.
+Local sound-to-light for the show Mac: master audio drives PAR brightness; mood tinting comes later. [ixamal](https://github.com/ixamal) · [alkalurops.org](https://www.alkalurops.org)
 
 ## Stack
 
@@ -35,6 +35,8 @@ Fixture layout: edit under `schemas/fixtures/` (bench chain uses **addresses 2�
 **Head PAR won’t follow ch 1:** the dongle can still pass DMX downstream. Use remote to confirm **DMX mode** and **d001**, or temporarily set the head to **d002** and run `emc2 probe --address 2`. If it then tracks, it was addressing—not a dead light. If it never tracks, put **dongle → second PAR IN** and drop the head from the map (through-hole only).
 
 **Security:** bind OSC and control HTTP to `127.0.0.1` only.
+
+**macOS panel:** `apps/Emc2Panel` — Xcode SwiftUI app for listen/audio + gain slider (`/emc2/gain` on `:9201`).
 
 ## License
 
