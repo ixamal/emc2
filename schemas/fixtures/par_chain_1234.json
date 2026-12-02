@@ -1,0 +1,10 @@
+{
+  "universe_size": 512,
+  "comment": "Four 3ch PARs at consecutive addresses after chain swap (dongle → PAR IN).",
+  "fixtures": [
+    { "name": "par_1", "dmx_address": 1, "channels": ["red", "green", "blue"] },
+    { "name": "par_2", "dmx_address": 2, "channels": ["red", "green", "blue"] },
+    { "name": "par_3", "dmx_address": 3, "channels": ["red", "green", "blue"] },
+    { "name": "par_4", "dmx_address": 4, "channels": ["red", "green", "blue"] }
+  ]
+}

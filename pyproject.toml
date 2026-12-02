@@ -1,0 +1,25 @@
+[project]
+name = "emc2"
+version = "0.1.0"
+description = "Show Mac: BlackHole audio → OSC → USB DMX (mood / FACS later)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "python-osc>=1.9.0",
+  "pyserial>=3.5",
+  "DmxPy>=0.5",
+]
+
+[project.optional-dependencies]
+audio = ["numpy>=1.26", "sounddevice>=0.5"]
+
+[project.scripts]
+emc2 = "emc2.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["emc2*"]

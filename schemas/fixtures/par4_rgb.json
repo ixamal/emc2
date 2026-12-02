@@ -1,0 +1,9 @@
+{
+  "universe_size": 512,
+  "fixtures": [
+    { "name": "par_a", "dmx_address": 1 },
+    { "name": "par_b", "dmx_address": 8 },
+    { "name": "par_c", "dmx_address": 15 },
+    { "name": "par_d", "dmx_address": 22 }
+  ]
+}

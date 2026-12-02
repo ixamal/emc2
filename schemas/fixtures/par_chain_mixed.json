@@ -1,0 +1,14 @@
+{
+  "universe_size": 512,
+  "comment": "First PAR on ultraDMX IN often 7ch (dimmer+RGB); daisy-chained units often 3ch at spaced addresses.",
+  "fixtures": [
+    {
+      "name": "par_on_dongle",
+      "dmx_address": 1,
+      "channels": ["dimmer", "red", "green", "blue"]
+    },
+    { "name": "par_b", "dmx_address": 8, "channels": ["red", "green", "blue"] },
+    { "name": "par_c", "dmx_address": 15, "channels": ["red", "green", "blue"] },
+    { "name": "par_d", "dmx_address": 22, "channels": ["red", "green", "blue"] }
+  ]
+}

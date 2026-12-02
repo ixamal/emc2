@@ -1,0 +1,10 @@
+{
+  "universe_size": 512,
+  "fixtures": [
+    {
+      "name": "par_front",
+      "dmx_address": 1,
+      "channels": ["dimmer", "red", "green", "blue"]
+    }
+  ]
+}

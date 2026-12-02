@@ -1,0 +1,9 @@
+{
+  "universe_size": 512,
+  "comment": "Observed bench: dongle PAR ignores ch1; downstream units track ch 2–4. Drive 2–4 until PAR1 is fixed or re-addressed.",
+  "fixtures": [
+    { "name": "par_2", "dmx_address": 2, "channels": ["red", "green", "blue"] },
+    { "name": "par_3", "dmx_address": 3, "channels": ["red", "green", "blue"] },
+    { "name": "par_4", "dmx_address": 4, "channels": ["red", "green", "blue"] }
+  ]
+}
