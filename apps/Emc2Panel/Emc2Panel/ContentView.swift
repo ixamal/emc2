@@ -27,20 +27,34 @@ struct ContentView: View {
                 )
             }
 
-            Button {
-                booth.runOscPingTest()
-            } label: {
-                HStack {
-                    Image(systemName: "bolt.fill")
-                    Text(booth.pingInProgress ? "Flashing…" : "Test flash")
-                        .fontWeight(.medium)
+            HStack(spacing: 10) {
+                Button {
+                    booth.runOscPingTest()
+                } label: {
+                    HStack {
+                        Image(systemName: "bolt.fill")
+                        Text(booth.pingInProgress ? "Flashing…" : "Test flash")
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
+                .buttonStyle(.borderedProminent)
+                .disabled(!booth.listenRunning || booth.pingInProgress)
+                .help("Same as emc2 ping — needs DMX listen")
+
+                Button(role: .destructive) {
+                    booth.forceLightsOff()
+                } label: {
+                    HStack {
+                        Image(systemName: "lightbulb.slash")
+                        Text("Blackout")
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                }
+                .buttonStyle(.bordered)
+                .help("Stop listen/audio and send DMX all-off")
             }
-            .buttonStyle(.borderedProminent)
-            .disabled(!booth.listenRunning || booth.pingInProgress)
-            .help("Same as emc2 ping — needs DMX listen")
 
             if booth.showAudioPanel || booth.audioRunning {
                 GroupBox {

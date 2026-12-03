@@ -23,6 +23,9 @@ Override repo root: `defaults write org.alkalurops.Emc2Panel emc2RepoRoot /path/
 
 ## Roadmap
 
-- RGB `/vibe/r|g|b` sliders (same OSC bus to `listen`)
-- Traktor / Rekordbox styling
+See `docs/ROADMAP.md` in the repo root.
+
+- **Blackout** — stop listen/audio, `emc2 blackout`, quit hook via `AppDelegate`
+- Next: RGB + intensity from OSC only (`/vibe/*` + dim path; panel sliders)
+- Audio taps: `docs/audio-routing-tests.md` (Traktor aggregate, Maschine → Channel D, S88)
 - Shared logic → iOS once local loop is stable

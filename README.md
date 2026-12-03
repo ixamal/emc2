@@ -36,7 +36,9 @@ Fixture layout: edit under `schemas/fixtures/` (bench chain uses **addresses 2�
 
 **Security:** bind OSC and control HTTP to `127.0.0.1` only.
 
-**macOS panel:** `apps/Emc2Panel` — Xcode SwiftUI app for listen/audio + gain slider (`/emc2/gain` on `:9201`).
+**macOS panel:** `apps/Emc2Panel` — Xcode SwiftUI app for listen/audio + gain slider (`/emc2/gain` on `:9201`), **Test flash**, and **Blackout**.
+
+**Roadmap:** `docs/ROADMAP.md` (OSC-only RGB + intensity). **Rig audio tests:** `docs/audio-routing-tests.md` (Traktor, Maschine, S88 taps).
 
 ## License
 

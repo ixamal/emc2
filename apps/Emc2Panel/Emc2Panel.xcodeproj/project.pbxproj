@@ -12,6 +12,7 @@
 		E2A10003 /* Emc2Paths.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A20003 /* Emc2Paths.swift */; };
 		E2A10004 /* OSCControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A20004 /* OSCControl.swift */; };
 		E2A10005 /* ProcessService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A20005 /* ProcessService.swift */; };
+		E2A10006 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A20007 /* AppDelegate.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -22,6 +23,7 @@
 		E2A20004 /* OSCControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OSCControl.swift; sourceTree = "<group>"; };
 		E2A20005 /* ProcessService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessService.swift; sourceTree = "<group>"; };
 		E2A20006 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		E2A20007 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -51,6 +53,7 @@
 				E2A20003 /* Emc2Paths.swift */,
 				E2A20004 /* OSCControl.swift */,
 				E2A20005 /* ProcessService.swift */,
+				E2A20007 /* AppDelegate.swift */,
 				E2A20006 /* Info.plist */,
 			);
 			path = Emc2Panel;
@@ -121,6 +124,7 @@
 				E2A10003 /* Emc2Paths.swift in Sources */,
 				E2A10004 /* OSCControl.swift in Sources */,
 				E2A10005 /* ProcessService.swift in Sources */,
+				E2A10006 /* AppDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

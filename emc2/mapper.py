@@ -64,6 +64,8 @@ class Mapper:
         return max(0.0, min(1.0, self._dim_smooth))
 
     def rgb_byte(self) -> tuple[int, int, int]:
+        # TODO(docs/ROADMAP.md): osc-only mode — intensity from /vibe/dim or /audio/rms only;
+        # do not fold bass/onset into manual RGB.
         now = time.monotonic()
         # HP on the deck → bass near zero; follow RMS so wash still moves.
         if self.audio.bass < 0.04:

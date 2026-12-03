@@ -161,6 +161,20 @@ def main(argv: list[str] | None = None) -> None:
     set_p.add_argument("value", type=float)
     set_p.set_defaults(func=cmd_set)
 
+    def cmd_blackout(a: argparse.Namespace) -> None:
+        device = a.device or guess_dmx_device()
+        out = DmxOutput(device, dry_run=a.dry_run or not device)
+        try:
+            out.send_universe([0] * 512)
+            print("DMX blackout sent")
+        finally:
+            out.close()
+
+    blackout = sub.add_parser("blackout", help="Send all-zero universe (lights off)")
+    blackout.add_argument("--device")
+    blackout.add_argument("--dry-run", action="store_true")
+    blackout.set_defaults(func=cmd_blackout)
+
     args = parser.parse_args(argv)
     args.func(args)
 

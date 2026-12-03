@@ -75,6 +75,29 @@ final class ProcessService: ObservableObject {
         pollTimer = nil
     }
 
+    func forceLightsOff(dmxDevice: String) {
+        stopAudio()
+        stopListen()
+        killAllMatching("emc2 listen")
+        killAllMatching("emc2 audio")
+        OSCControl.sendFloat(address: "/audio/rms", port: OSCControl.busPort, value: 0)
+
+        let python = Emc2Paths.python
+        let proc = Process()
+        proc.executableURL = python
+        proc.arguments = ["-m", "emc2", "blackout", "--device", dmxDevice]
+        proc.currentDirectoryURL = Emc2Paths.repoRoot
+        proc.standardOutput = Pipe()
+        proc.standardError = Pipe()
+        try? proc.run()
+        proc.waitUntilExit()
+
+        syncWithSystem()
+        listenProc = nil
+        audioProc = nil
+        lastLog = "Blackout — listen/audio stopped, DMX zeroed"
+    }
+
     private func pgrep(matching pattern: String) -> Bool {
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: "/usr/bin/pgrep")
@@ -196,6 +219,16 @@ final class BoothModel: ObservableObject {
     }
 
     @Published private(set) var pingInProgress = false
+
+    func shutdownAll() {
+        processService.forceLightsOff(dmxDevice: dmxDevice)
+        showAudioPanel = false
+    }
+
+    func forceLightsOff() {
+        processService.forceLightsOff(dmxDevice: dmxDevice)
+        showAudioPanel = false
+    }
 
     func runOscPingTest() {
         guard processService.listenRunning else {
