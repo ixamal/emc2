@@ -1,6 +1,6 @@
 {
   "universe_size": 512,
-  "comment": "Four 3ch PARs at consecutive addresses after chain swap (dongle → PAR IN).",
+  "comment": "BENCH ONLY. Four 3ch RGB fixtures at start addresses 1,2,3,4 overlap (each occupies 3 slots). emc2 warns and last-write wins. Not the 4-PAR show chain — use par4_rgb.json (3ch) or par_chain_7ch.json (7ch) at 1/8/15/22.",
   "fixtures": [
     { "name": "par_1", "dmx_address": 1, "channels": ["red", "green", "blue"] },
     { "name": "par_2", "dmx_address": 2, "channels": ["red", "green", "blue"] },

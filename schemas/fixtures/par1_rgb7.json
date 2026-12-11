@@ -1,10 +1,11 @@
 {
   "universe_size": 512,
+  "comment": "Single 7ch PAR at d001. strobe/function/speed held at 0.",
   "fixtures": [
     {
       "name": "par_front",
       "dmx_address": 1,
-      "channels": ["dimmer", "red", "green", "blue"]
+      "channels": ["dimmer", "red", "green", "blue", "strobe", "function", "speed"]
     }
   ]
 }
