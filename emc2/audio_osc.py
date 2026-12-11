@@ -11,6 +11,12 @@ from pythonosc.udp_client import SimpleUDPClient
 from .control_bus import GainBus, start_gain_server
 from .osc_schema import AUDIO_BASS, AUDIO_ONSET, AUDIO_RMS, OSC_CONTROL_PORT, OSC_HOST, OSC_PORT
 
+# ~512 samples at 44.1 kHz. Smaller than the old 46–80 ms blocks so OSC
+# follows transients; the one-pole envelope still tames hat flutter.
+DEFAULT_BLOCK_MS = 12.0
+DEFAULT_ATTACK = 0.65  # per-block rise (wall-clock ≈ 18 ms at default block)
+DEFAULT_RELEASE = 0.22  # per-block fall (wall-clock ≈ 55 ms at default block)
+
 
 def _bass_energy(mono, sample_rate: int) -> float:
     import numpy as np
@@ -109,10 +115,15 @@ def _run_analyzer(
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Publish /audio/* from an input device")
     parser.add_argument("--device", help="sounddevice device name or index (e.g. BlackHole 2ch)")
-    parser.add_argument("--block-ms", type=float, default=80.0, help="slower block = less hat flutter")
+    parser.add_argument(
+        "--block-ms",
+        type=float,
+        default=DEFAULT_BLOCK_MS,
+        help="audio callback period in ms (smaller = lower latency; more hat flutter)",
+    )
     parser.add_argument("--gain", type=float, default=0.85, help="scales AGC level 0-1 (not raw multiply)")
-    parser.add_argument("--attack", type=float, default=0.35, help="0–1 envelope rise per block")
-    parser.add_argument("--release", type=float, default=0.07, help="0–1 envelope fall per block")
+    parser.add_argument("--attack", type=float, default=DEFAULT_ATTACK, help="0–1 envelope rise per block")
+    parser.add_argument("--release", type=float, default=DEFAULT_RELEASE, help="0–1 envelope fall per block")
     parser.add_argument("--onset-floor", type=float, default=0.38, help="bass level for flash")
     parser.add_argument("--no-flash", action="store_true", help="disable /audio/onset strobe")
     args = parser.parse_args(argv)

@@ -9,10 +9,14 @@ from pathlib import Path
 from pythonosc.dispatcher import Dispatcher
 from pythonosc.osc_server import ThreadingOSCUDPServer
 
-from .dmx_usb import DmxOutput
+from .dmx_usb import DmxOutput, clamp_dmx_size
 from .fixtures import DEFAULT_FIXTURES, FixturePlan, load_fixture_plan
-from .mapper import Mapper
+from .mapper import Mapper, MapperConfig
 from .osc_schema import OSC_HOST, OSC_PORT
+
+# Enttec Pro widget max periodic rate is 40 Hz; 0=fastest (~44 Hz on a 512-ch
+# frame, higher on a trimmed universe). We deadline-pace near that ceiling.
+DEFAULT_DMX_FPS = 40.0
 
 
 class _ReuseOSCServer(ThreadingOSCUDPServer):
@@ -36,6 +40,19 @@ def _assert_osc_port_free(host: str, port: int) -> None:
         probe.close()
 
 
+def pace_after_work(now: float, deadline: float, interval: float) -> tuple[float, float]:
+    """Deadline pacing: sleep until the next tick, or skip if the tick was missed.
+
+    Returns ``(sleep_s, next_deadline)``. ``sleep_s`` is 0 when we overran so the
+    following period starts from ``now`` instead of accumulating debt.
+    """
+    next_deadline = deadline + interval
+    sleep_s = next_deadline - now
+    if sleep_s > 0:
+        return sleep_s, next_deadline
+    return 0.0, now
+
+
 class Emc2Engine:
     def __init__(
         self,
@@ -43,11 +60,14 @@ class Emc2Engine:
         fixture_path: Path = DEFAULT_FIXTURES,
         dmx_device: str | None = None,
         dry_run: bool = False,
-        dmx_fps: float = 30.0,
+        dmx_fps: float = DEFAULT_DMX_FPS,
+        dmx_size: int | None = None,
+        mapper_cfg: MapperConfig | None = None,
     ) -> None:
         self.plan: FixturePlan = load_fixture_plan(fixture_path)
-        self.mapper = Mapper()
-        self.dmx = DmxOutput(dmx_device, dry_run=dry_run)
+        self.mapper = Mapper(cfg=mapper_cfg or MapperConfig())
+        frame = self.plan.dmx_frame_size if dmx_size is None else clamp_dmx_size(dmx_size)
+        self.dmx = DmxOutput(dmx_device, dry_run=dry_run, dmx_size=frame)
         self.dmx_fps = dmx_fps
         self._stop = threading.Event()
         self._server: ThreadingOSCUDPServer | None = None
@@ -82,12 +102,16 @@ class Emc2Engine:
 
     def _dmx_loop(self) -> None:
         interval = 1.0 / self.dmx_fps
+        deadline = time.monotonic()
         while not self._stop.is_set():
             if self._osc_error is not None:
                 raise self._osc_error
             r, g, b = self.mapper.rgb_byte()
             self.dmx.send_universe(self.plan.fill_universe(r, g, b))
-            time.sleep(interval)
+            now = time.monotonic()
+            sleep_s, deadline = pace_after_work(now, deadline, interval)
+            if sleep_s > 0:
+                self._stop.wait(sleep_s)
 
     def run(self) -> None:
         _assert_osc_port_free(OSC_HOST, OSC_PORT)

@@ -18,6 +18,7 @@ Run (⌘R). Pick your **Development Team** in Signing if needed (adhoc `-` signi
 | DMX | `/dev/cu.usbmodem001A19380E301` |
 | Audio | `rekordbox Aggregate Device` |
 | Gain slider | 0–1 live while audio runs |
+| Fixtures | `emc2 listen` default (`par4_rgb.json`, 3ch at 1/8/15/22) |
 
 Override repo root: `defaults write org.alkalurops.Emc2Panel emc2RepoRoot /path/to/emc2`
 
