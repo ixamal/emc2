@@ -28,11 +28,34 @@ FACS / ARKit capture is **out of scope** until the audio → DMX loop is boringl
 | `audio_osc` | Capture → publish `/audio/rms`, `/audio/bass`, `/audio/onset` |
 | `mapper` | `/audio/*` + optional `/vibe/*` → per-fixture RGB |
 | `dmx_usb` | Serial Open DMX–style frames to Enttec / DMXKing USB |
-| `engine` | UDP listener + ~40 Hz DMX refresh |
+| `engine` | UDP listener + ~40 Hz deadline-paced DMX refresh |
 
-Fixture layout: edit under `schemas/fixtures/` (bench chain uses **addresses 2–4** until the head PAR listens on ch 1).
+### Audio → DMX timing (defaults)
 
-**Head PAR won’t follow ch 1:** the dongle can still pass DMX downstream. Use remote to confirm **DMX mode** and **d001**, or temporarily set the head to **d002** and run `emc2 probe --address 2`. If it then tracks, it was addressing—not a dead light. If it never tracks, put **dongle → second PAR IN** and drop the head from the map (through-hole only).
+| Stage | Default | Flags |
+| --- | --- | --- |
+| Audio block | **12 ms** | `emc2 audio --block-ms` (raise toward 46 if hats flutter) |
+| Audio envelope | attack **0.65** / release **0.22** per block | `--attack` `--release` |
+| Mapper dim | attack **0 ms** (snap) / release **40 ms** | `emc2 listen --dim-attack-ms` `--dim-release-ms` |
+| DMX refresh | **40 Hz** deadline-paced | `--dmx-fps` |
+| Enttec frame | trimmed to used channels, min **24** | `--dmx-size` (24–512) |
+
+Audio is the smoothing stage; the mapper does not add a second slow attack. OSC stays on **`127.0.0.1:9200`** (gain on `:9201`).
+
+### Fixture schemas (`schemas/fixtures/`)
+
+| File | Layout |
+| --- | --- |
+| **`par4_rgb.json`** | **Default** for `listen` / `solid`. Four 3ch RGB PARs at **1, 8, 15, 22**. |
+| `par_chain_7ch.json` | Same addresses, 7ch (dimmer+RGB; strobe/function held at 0). |
+| `par_chain_mixed.json` | Head 7ch at 1, downstream 3ch at 8/15/22. |
+| `par1_rgb7.json` | Single 7ch at 1 (`emc2 solid` smoke). |
+| `par_chain_seq.json` | Bench: skip ch 1, drive 2–4. |
+| `par_chain_1234.json` | Bench only — 3ch at start addresses 1–4 **overlap**; `emc2` warns. |
+
+Overlapping start addresses on multi-channel fixtures overwrite slots in `fill_universe()` (last-write wins). `emc2 listen` prints a warning; pick a non-overlapping schema instead of stacking PARs on 1, 2, 3, 4.
+
+**4-PAR show chain:** set every Czgor to the **same** channel mode, addresses **d001 / d008 / d015 / d022**, 3-pin daisy-chain, **120 Ω terminator** on the last PAR DMX OUT. If the head ignores ch 1, the dongle can still pass DMX downstream — confirm **DMX mode** and **d001**, or `emc2 probe --address 2`. If it never tracks, **dongle → second PAR IN** and drop the head from the map (through-hole only).
 
 **Security:** bind OSC and control HTTP to `127.0.0.1` only.
 

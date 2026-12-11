@@ -1,5 +1,6 @@
 {
   "universe_size": 512,
+  "comment": "Default 4-PAR chain: 3ch RGB at d001, d008, d015, d022 (7-apart so 3ch or 7ch fixture DIP maps match). Put all units in 3-channel mode. For 7ch mode use par_chain_7ch.json.",
   "fixtures": [
     { "name": "par_a", "dmx_address": 1 },
     { "name": "par_b", "dmx_address": 8 },

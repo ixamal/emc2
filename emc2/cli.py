@@ -6,10 +6,16 @@ from pathlib import Path
 
 from pythonosc.udp_client import SimpleUDPClient
 
-from .audio_osc import main as audio_main
-from .dmx_usb import DmxOutput, guess_dmx_device
-from .engine import Emc2Engine
+from .audio_osc import (
+    DEFAULT_ATTACK,
+    DEFAULT_BLOCK_MS,
+    DEFAULT_RELEASE,
+    main as audio_main,
+)
+from .dmx_usb import MAX_DMX_SIZE, DmxOutput, guess_dmx_device
+from .engine import DEFAULT_DMX_FPS, Emc2Engine
 from .fixtures import DEFAULT_FIXTURES, load_fixture_plan
+from .mapper import DEFAULT_DIM_ATTACK_S, DEFAULT_DIM_RELEASE_S, MapperConfig
 from .osc_schema import AUDIO_RMS, EMC2_GAIN, OSC_CONTROL_PORT, OSC_HOST, OSC_PORT
 
 
@@ -17,23 +23,40 @@ def cmd_listen(args: argparse.Namespace) -> None:
     device = args.device or guess_dmx_device()
     if not device and not args.dry_run:
         print("No USB serial device found; use --dry-run or --device /dev/cu....")
-    print(f"OSC {OSC_HOST}:{OSC_PORT} → DMX device={device!r} dry_run={args.dry_run}")
-    Emc2Engine(
+    mapper_cfg = MapperConfig(
+        dim_attack_s=max(0.0, args.dim_attack_ms) / 1000.0,
+        dim_release_s=max(0.0, args.dim_release_ms) / 1000.0,
+    )
+    engine = Emc2Engine(
         fixture_path=Path(args.fixtures),
         dmx_device=device,
         dry_run=args.dry_run,
-    ).run()
+        dmx_fps=args.dmx_fps,
+        dmx_size=args.dmx_size,
+        mapper_cfg=mapper_cfg,
+    )
+    print(
+        f"OSC {OSC_HOST}:{OSC_PORT} → DMX device={device!r} dry_run={args.dry_run} "
+        f"fps={engine.dmx_fps:g} frame={engine.dmx.dmx_size} "
+        f"fixtures={Path(args.fixtures).name}"
+    )
+    engine.run()
 
 
 def cmd_solid(args: argparse.Namespace) -> None:
     plan = load_fixture_plan(Path(args.fixtures))
     device = args.device or guess_dmx_device()
     rgb = _parse_rgb(args.color)
-    out = DmxOutput(device, dry_run=args.dry_run or not device)
+    out = DmxOutput(
+        device,
+        dry_run=args.dry_run or not device,
+        dmx_size=plan.dmx_frame_size,
+    )
     try:
+        interval = 1.0 / DEFAULT_DMX_FPS
         for _ in range(max(1, args.repeat)):
             out.send_universe(plan.fill_universe(*rgb))
-            time.sleep(1.0 / 30)
+            time.sleep(interval)
     finally:
         out.close()
 
@@ -63,7 +86,7 @@ def cmd_probe(args: argparse.Namespace) -> None:
                 out.send_channels_at(addr, values)
                 time.sleep(1.0 / 30)
         print(">>> off")
-        out.send_universe([0] * 512)
+        out.send_universe([0] * MAX_DMX_SIZE)
     finally:
         out.close()
 
@@ -98,10 +121,37 @@ def main(argv: list[str] | None = None) -> None:
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     listen = sub.add_parser("listen", help="Subscribe to /audio/* and /vibe/*, drive DMX")
-    _CHAIN = DEFAULT_FIXTURES.parent / "par_chain_1234.json"
-    listen.add_argument("--fixtures", default=str(_CHAIN))
+    listen.add_argument(
+        "--fixtures",
+        default=str(DEFAULT_FIXTURES),
+        help="Fixture JSON (default: par4_rgb.json — 3ch RGB at 1, 8, 15, 22)",
+    )
     listen.add_argument("--device", help="Serial device path for USB DMX")
     listen.add_argument("--dry-run", action="store_true", help="Print frames, no serial")
+    listen.add_argument(
+        "--dmx-fps",
+        type=float,
+        default=DEFAULT_DMX_FPS,
+        help="DMX refresh target in Hz (deadline-paced; Enttec Pro ceiling is ~40–44)",
+    )
+    listen.add_argument(
+        "--dmx-size",
+        type=int,
+        default=None,
+        help=f"Enttec frame size 24–{MAX_DMX_SIZE} (default: trimmed to used channels)",
+    )
+    listen.add_argument(
+        "--dim-attack-ms",
+        type=float,
+        default=DEFAULT_DIM_ATTACK_S * 1000.0,
+        help="Mapper dim rise time-constant in ms (0 = snap; audio already envelopes)",
+    )
+    listen.add_argument(
+        "--dim-release-ms",
+        type=float,
+        default=DEFAULT_DIM_RELEASE_S * 1000.0,
+        help="Mapper dim fall time-constant in ms",
+    )
     listen.set_defaults(func=cmd_listen)
 
     solid = sub.add_parser("solid", help="Bypass OSC — solid color smoke test")
@@ -136,6 +186,8 @@ def main(argv: list[str] | None = None) -> None:
         if a.device:
             argv.extend(["--device", a.device])
         argv.extend(["--block-ms", str(a.block_ms)])
+        argv.extend(["--attack", str(a.attack)])
+        argv.extend(["--release", str(a.release)])
         if a.gain is not None:
             argv.extend(["--gain", str(a.gain)])
         if a.no_flash:
@@ -144,7 +196,9 @@ def main(argv: list[str] | None = None) -> None:
 
     audio = sub.add_parser("audio", help="BlackHole/device → /audio/* (needs [audio] extra)")
     audio.add_argument("--device")
-    audio.add_argument("--block-ms", type=float, default=46.0)
+    audio.add_argument("--block-ms", type=float, default=DEFAULT_BLOCK_MS)
+    audio.add_argument("--attack", type=float, default=DEFAULT_ATTACK)
+    audio.add_argument("--release", type=float, default=DEFAULT_RELEASE)
     audio.add_argument("--gain", type=float, default=None)
     audio.add_argument("--no-flash", action="store_true")
     audio.set_defaults(func=cmd_audio)
@@ -165,7 +219,7 @@ def main(argv: list[str] | None = None) -> None:
         device = a.device or guess_dmx_device()
         out = DmxOutput(device, dry_run=a.dry_run or not device)
         try:
-            out.send_universe([0] * 512)
+            out.send_universe([0] * MAX_DMX_SIZE)
             print("DMX blackout sent")
         finally:
             out.close()

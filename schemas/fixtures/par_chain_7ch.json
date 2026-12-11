@@ -1,0 +1,10 @@
+{
+  "universe_size": 512,
+  "comment": "Four Czgor-style PARs in 7ch mode at d001, d008, d015, d022. dimmer+RGB written; strobe/function/speed held at 0 so they still occupy slots.",
+  "fixtures": [
+    { "name": "par_a", "dmx_address": 1, "channels": ["dimmer", "red", "green", "blue", "strobe", "function", "speed"] },
+    { "name": "par_b", "dmx_address": 8, "channels": ["dimmer", "red", "green", "blue", "strobe", "function", "speed"] },
+    { "name": "par_c", "dmx_address": 15, "channels": ["dimmer", "red", "green", "blue", "strobe", "function", "speed"] },
+    { "name": "par_d", "dmx_address": 22, "channels": ["dimmer", "red", "green", "blue", "strobe", "function", "speed"] }
+  ]
+}
